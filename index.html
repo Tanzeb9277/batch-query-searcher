@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Multi Google Search</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #020617;
+      border-radius: 14px;
+      padding: 24px 20px;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 18px 45px rgba(15,23,42,0.8);
+      border: 1px solid rgba(148,163,184,0.25);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    p {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .row input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+    }
+    .row input[type="text"]::placeholder {
+      color: #6b7280;
+    }
+    .row button {
+      border-radius: 8px;
+      border: none;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #111827;
+      color: #9ca3af;
+    }
+    .row button:hover {
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .primary,
+    .secondary {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+    }
+    .primary:hover {
+      filter: brightness(1.05);
+    }
+    .secondary {
+      background: #020617;
+      color: #9ca3af;
+      border: 1px solid #374151;
+    }
+    .secondary:hover {
+      background: #020617;
+      color: #e5e7eb;
+      border-color: #4b5563;
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Multi Google Search</h1>
+    <p>Enter several queries below and open them all at once. Each search will open in its own tab.</p>
+
+    <div id="inputs" class="inputs"></div>
+
+    <div class="actions">
+      <button type="button" class="secondary" id="addQueryBtn">+ Add query</button>
+      <button type="button" class="primary" id="searchAllBtn">Search all</button>
+    </div>
+
+    <div class="hint">
+      Tip: Your browser’s popup blocker may ask for permission the first time you open many tabs at once.
+    </div>
+  </div>  
+  <div id="results"></div>
+
+  <script>
+    const inputsContainer = document.getElementById("inputs");
+    const addQueryBtn = document.getElementById("addQueryBtn");
+    const searchAllBtn = document.getElementById("searchAllBtn");
+
+    function createRow(initialValue = "") {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "Enter Google search query";
+      input.value = initialValue;
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.textContent = "×";
+      removeBtn.title = "Remove this query";
+      removeBtn.addEventListener("click", () => {
+        if (inputsContainer.children.length > 1) {
+          row.remove();
+        } else {
+          input.value = "";
+        }
+      });
+
+      row.appendChild(input);
+      row.appendChild(removeBtn);
+      return row;
+    }
+
+    function addRow(focus = true) {
+      const row = createRow();
+      inputsContainer.appendChild(row);
+      if (focus) {
+        const input = row.querySelector("input");
+        input.focus();
+      }
+    }
+
+    function searchAll() {
+      const inputs = inputsContainer.querySelectorAll("input[type='text']");
+      const queries = [];
+      inputs.forEach((input) => {
+        const value = input.value.trim();
+        if (value) {
+          queries.push(value);
+        }
+      });
+
+      if (queries.length === 0) {
+        alert("Please enter at least one search query.");
+        return;
+      }
+
+      queries.forEach((q) => {
+        console.log(q);
+        const url = "https://www.google.com/search?q=" + encodeURIComponent(q);
+        window.open(url, "_blank");
+      });
+    }
+
+    // Initial rows
+    addRow(false);
+    addRow(false);
+    addRow(false);
+
+    addQueryBtn.addEventListener("click", () => addRow(true));
+    searchAllBtn.addEventListener("click", searchAll);
+
+    // Press Enter in an input to trigger search all
+    inputsContainer.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        searchAll();
+      }
+    });
+  </script>
+</body>
+</html>
